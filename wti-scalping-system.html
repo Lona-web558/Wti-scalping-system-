@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WTI SCALP PRO — Oil Trading System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg-deep:    #070a0f;
+    --bg-panel:   #0d1117;
+    --bg-card:    #111820;
+    --bg-row:     #131c25;
+    --border:     #1e2d3d;
+    --accent:     #00d4ff;
+    --accent2:    #ff6b00;
+    --green:      #00e676;
+    --red:        #ff3d57;
+    --gold:       #ffc107;
+    --muted:      #4a6070;
+    --text:       #c8dce8;
+    --text-bright:#e8f4fd;
+    --mono:       'Share Tech Mono', monospace;
+    --head:       'Bebas Neue', sans-serif;
+    --body-font:  'Rajdhani', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 18px;
+    font-weight: 500;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID NOISE BACKGROUND ── */
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--bg-panel);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 30px rgba(0,0,0,.6);
+  }
+  .topbar-logo {
+    font-family: var(--head);
+    font-size: 2.4rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,212,255,.4);
+  }
+  .topbar-logo span { color: var(--accent2); }
+  .topbar-subtitle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .live-badge {
+    background: var(--red);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 2px;
+    animation: blink-badge 1.2s infinite;
+    letter-spacing: 2px;
+  }
+  @keyframes blink-badge { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .clock {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  /* ── MAIN PRICE HERO ── */
+  .price-hero {
+    background: linear-gradient(135deg, #0d1520 0%, #0a1624 60%, #111e2e 100%);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 32px;
+    margin: 20px 0 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .price-hero::after {
+    content:'WTI CRUDE';
+    position:absolute; right:24px; bottom:12px;
+    font-family:var(--head);
+    font-size:5rem;
+    color: rgba(0,212,255,.04);
+    letter-spacing:6px;
+    pointer-events:none;
+    user-select:none;
+  }
+  .price-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .price-main {
+    font-family: var(--head);
+    font-size: 4.2rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text-bright);
+    transition: color .3s;
+  }
+  .price-main.up   { color: var(--green); text-shadow: 0 0 30px rgba(0,230,118,.35); }
+  .price-main.down { color: var(--red);   text-shadow: 0 0 30px rgba(255,61,87,.35); }
+
+  .price-change {
+    font-family: var(--mono);
+    font-size: 1.3rem;
+    margin-top: 6px;
+  }
+  .price-change.up   { color: var(--green); }
+  .price-change.down { color: var(--red); }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+    height: 100%;
+  }
+  .stat-card .lbl {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .stat-card .val {
+    font-family: var(--head);
+    font-size: 2rem;
+    color: var(--text-bright);
+    line-height: 1;
+  }
+  .stat-card .val.green { color: var(--green); }
+  .stat-card .val.red   { color: var(--red); }
+  .stat-card .val.gold  { color: var(--gold); }
+  .stat-card .sub {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── SIGNAL PANEL ── */
+  .signal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .signal-box.buy  { border-left: 4px solid var(--green); }
+  .signal-box.sell { border-left: 4px solid var(--red); }
+  .signal-box.wait { border-left: 4px solid var(--gold); }
+
+  .signal-badge {
+    font-family: var(--head);
+    font-size: 2.8rem;
+    letter-spacing: 3px;
+  }
+  .signal-badge.buy  { color: var(--green); text-shadow: 0 0 20px rgba(0,230,118,.4); }
+  .signal-badge.sell { color: var(--red);   text-shadow: 0 0 20px rgba(255,61,87,.4); }
+  .signal-badge.wait { color: var(--gold); }
+
+  .signal-details {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.8;
+  }
+  .signal-details span { color: var(--text-bright); }
+
+  /* ── CHART CANVAS ── */
+  .chart-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+  }
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-title::before {
+    content:'';
+    display:inline-block;
+    width:8px; height:8px;
+    border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: blink-badge 1.2s infinite;
+  }
+
+  canvas#priceChart {
+    width: 100% !important;
+    height: 280px !important;
+  }
+
+  /* ── ORDER BOOK ── */
+  .orderbook-table {
+    width:100%;
+    border-collapse:collapse;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  .orderbook-table th {
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 6px 10px;
+    text-align: right;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .orderbook-table th:first-child { text-align: left; }
+  .orderbook-table td {
+    padding: 5px 10px;
+    text-align: right;
+    border-bottom: 1px solid rgba(30,45,61,.5);
+    font-size: 0.95rem;
+    transition: background .2s;
+  }
+  .orderbook-table td:first-child { text-align: left; }
+  .ask-row td:first-child { color: var(--red); }
+  .bid-row td:first-child { color: var(--green); }
+  .spread-row td { color: var(--gold); text-align: center; font-size: 0.75rem; letter-spacing: 2px; }
+  .bar-cell { position: relative; }
+  .depth-bar {
+    position: absolute; top: 4px; right: 0; bottom: 4px;
+    border-radius: 2px;
+    opacity: 0.18;
+  }
+  .ask-bar { background: var(--red); }
+  .bid-bar { background: var(--green); }
+
+  /* ── TRADE LOG ── */
+  .trade-log {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .trade-log::-webkit-scrollbar { width: 4px; }
+  .trade-log::-webkit-scrollbar-track { background: var(--bg-deep); }
+  .trade-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .trade-entry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(30,45,61,.5);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    animation: slide-in .3s ease;
+  }
+  @keyframes slide-in {
+    from { opacity:0; transform: translateX(-10px); }
+    to   { opacity:1; transform: translateX(0); }
+  }
+  .trade-entry:last-child { border-bottom: none; }
+  .trade-time  { color: var(--muted); width: 72px; flex-shrink: 0; font-size: 0.75rem; }
+  .trade-dir   { width: 44px; flex-shrink: 0; font-weight: 700; font-size: 0.85rem; }
+  .trade-dir.buy  { color: var(--green); }
+  .trade-dir.sell { color: var(--red); }
+  .trade-price { color: var(--text-bright); flex: 1; }
+  .trade-pnl   { font-size: 0.85rem; text-align: right; }
+  .trade-pnl.pos { color: var(--green); }
+  .trade-pnl.neg { color: var(--red); }
+
+  /* ── INDICATORS ── */
+  .ind-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(30,45,61,.5);
+    font-size: 1rem;
+  }
+  .ind-row:last-child { border-bottom: none; }
+  .ind-name { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; }
+  .ind-val  { font-family: var(--mono); font-size: 1rem; font-weight: 700; }
+  .ind-pill {
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 2px;
+    font-family: var(--mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .pill-bull { background: rgba(0,230,118,.15); color: var(--green); }
+  .pill-bear { background: rgba(255,61,87,.15);  color: var(--red); }
+  .pill-neut { background: rgba(255,193,7,.15);  color: var(--gold); }
+
+  /* ── RSI BAR ── */
+  .rsi-bar-track {
+    height: 6px; background: var(--border); border-radius: 3px;
+    margin-top: 4px; position: relative;
+  }
+  .rsi-bar-fill {
+    height: 100%; border-radius: 3px;
+    transition: width .6s ease, background .6s ease;
+  }
+
+  /* ── CONTROLS ── */
+  .ctrl-btn {
+    font-family: var(--head);
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all .2s;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .btn-buy  { background: var(--green); color: #000; }
+  .btn-sell { background: var(--red);   color: #fff; }
+  .btn-flat { background: var(--border); color: var(--text); }
+  .ctrl-btn:hover { filter: brightness(1.2); transform: translateY(-1px); }
+  .ctrl-btn:active { transform: translateY(0); }
+
+  .form-control-dark {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 1rem;
+    padding: 10px 14px;
+    border-radius: 3px;
+    width: 100%;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-control-dark:focus { border-color: var(--accent); }
+  .input-lbl {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* ── SECTION HEADING ── */
+  .sec-head {
+    font-family: var(--head);
+    font-size: 1.5rem;
+    color: var(--text-bright);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-head span { color: var(--accent); }
+
+  /* ── SCROLLBAR GLOBAL ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* ── P&L METER ── */
+  .pnl-display {
+    font-family: var(--head);
+    font-size: 3rem;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 16px 0;
+  }
+  .pnl-display.pos { color: var(--green); text-shadow: 0 0 30px rgba(0,230,118,.3); }
+  .pnl-display.neg { color: var(--red);   text-shadow: 0 0 30px rgba(255,61,87,.3); }
+
+  /* ── VOLUME GAUGE ── */
+  .vol-gauge {
+    display:flex; gap:3px; align-items:flex-end; height:48px; margin-top:8px;
+  }
+  .vol-bar {
+    flex:1; background: var(--accent); opacity:.5; border-radius:1px 1px 0 0;
+    transition: height .4s ease, opacity .4s;
+  }
+  .vol-bar.hot { opacity:1; background: var(--accent2); }
+
+  .speed-dot {
+    display:inline-block; width:10px; height:10px; border-radius:50%;
+    margin-right:6px; background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: blink-badge .8s infinite;
+  }
+
+  footer {
+    text-align:center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding: 24px 0 16px;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">WTI <span>SCALP</span> PRO</div>
+    <div class="topbar-subtitle">Crude Oil · NYMEX · Futures · CL1!</div>
+  </div>
+  <div class="text-center">
+    <div class="live-badge">● LIVE</div>
+    <div class="clock mt-1" id="clock">00:00:00 SAST</div>
+  </div>
+  <div class="text-end">
+    <div class="topbar-subtitle">SESSION P&amp;L</div>
+    <div class="pnl-display" id="sessionPnl" style="font-size:1.8rem; padding:4px 0;">+$0.00</div>
+  </div>
+</div>
+
+<div class="container-fluid px-4 py-3">
+
+  <!-- PRICE HERO + STATS -->
+  <div class="price-hero">
+    <div class="row align-items-center">
+      <div class="col-lg-4 col-md-6 mb-3 mb-md-0">
+        <div class="price-label">WTI CRUDE OIL (CL1!) — USD/BBL</div>
+        <div class="price-main" id="priceMain">$0.00</div>
+        <div class="price-change" id="priceChange">+0.00 (0.00%)</div>
+      </div>
+      <div class="col-lg-8 col-md-6">
+        <div class="row g-2">
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">BID</div>
+              <div class="val green" id="statBid">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">ASK</div>
+              <div class="val red" id="statAsk">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">SPREAD</div>
+              <div class="val gold" id="statSpread">—</div>
+              <div class="sub" id="statSpreadPips">— PIPS</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">VOLUME</div>
+              <div class="val" id="statVol">—</div>
+              <div class="sub">CONTRACTS</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">DAY HIGH</div>
+              <div class="val" id="statHigh">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">DAY LOW</div>
+              <div class="val" id="statLow">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">OPEN</div>
+              <div class="val" id="statOpen">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="lbl">PREV CLOSE</div>
+              <div class="val" id="statClose">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="row g-3">
+
+    <!-- LEFT: CHART + SIGNAL -->
+    <div class="col-xl-8">
+
+      <!-- MINI CHART -->
+      <div class="chart-panel mb-3">
+        <div class="panel-title">CANDLESTICK CHART — 1 MINUTE SCALP (5-TICK CANDLES)</div>
+        <canvas id="priceChart"></canvas>
+      </div>
+
+      <!-- SIGNALS -->
+      <div class="sec-head"><span>◈</span> SCALP SIGNALS</div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <div class="signal-box" id="sigBox1">
+            <div class="signal-badge" id="sigDir1">—</div>
+            <div class="signal-details">
+              ENTRY: <span id="sigEntry1">—</span><br/>
+              TARGET: <span id="sigTP1">—</span><br/>
+              STOP: <span id="sigSL1">—</span><br/>
+              R/R: <span id="sigRR1">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="signal-box" id="sigBox2">
+            <div class="signal-badge" id="sigDir2">—</div>
+            <div class="signal-details">
+              STRATEGY: <span id="sigStrat2">—</span><br/>
+              STRENGTH: <span id="sigStr2">—</span><br/>
+              TIMEFRAME: <span id="sigTF2">1M</span><br/>
+              CONFIDENCE: <span id="sigConf2">—</span>%
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="signal-box wait" id="sigBox3">
+            <div class="signal-badge wait" id="sigDir3">WAIT</div>
+            <div class="signal-details">
+              NEXT EVENT: <span id="sigEvent3">EIA REPORT</span><br/>
+              VOLATILITY: <span id="sigVol3">—</span><br/>
+              ATR(14): <span id="sigATR3">—</span><br/>
+              SESSION: <span id="sigSess3">NEW YORK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRADE LOG -->
+      <div class="sec-head"><span>◈</span> EXECUTION LOG</div>
+      <div class="trade-log" id="tradeLog">
+        <div style="font-family:var(--mono);font-size:.8rem;color:var(--muted);text-align:center;padding:20px 0;">
+          Awaiting first execution…
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: INDICATORS + ORDER BOOK + CONTROLS -->
+    <div class="col-xl-4">
+
+      <!-- INDICATORS -->
+      <div class="chart-panel mb-3">
+        <div class="panel-title">TECHNICAL INDICATORS</div>
+        <div class="ind-row">
+          <div>
+            <div class="ind-name">RSI (14)</div>
+            <div class="rsi-bar-track"><div class="rsi-bar-fill" id="rsiBar" style="width:50%;background:var(--gold)"></div></div>
+          </div>
+          <div class="text-end">
+            <div class="ind-val" id="indRSI">—</div>
+            <div class="ind-pill" id="indRSIPill">—</div>
+          </div>
+        </div>
+        <div class="ind-row">
+          <div class="ind-name">MACD</div>
+          <div class="text-end">
+            <div class="ind-val" id="indMACD">—</div>
+            <div class="ind-pill" id="indMACDPill">—</div>
+          </div>
+        </div>
+        <div class="ind-row">
+          <div class="ind-name">EMA 9 / EMA 21</div>
+          <div class="text-end">
+            <div class="ind-val" id="indEMA">—</div>
+            <div class="ind-pill" id="indEMAPill">—</div>
+          </div>
+        </div>
+        <div class="ind-row">
+          <div class="ind-name">VWAP</div>
+          <div class="text-end">
+            <div class="ind-val" id="indVWAP">—</div>
+            <div class="ind-pill" id="indVWAPPill">—</div>
+          </div>
+        </div>
+        <div class="ind-row">
+          <div class="ind-name">STOCH %K/%D</div>
+          <div class="text-end">
+            <div class="ind-val" id="indStoch">—</div>
+            <div class="ind-pill" id="indStochPill">—</div>
+          </div>
+        </div>
+        <div class="ind-row">
+          <div class="ind-name">BB WIDTH</div>
+          <div class="text-end">
+            <div class="ind-val" id="indBB">—</div>
+            <div class="ind-pill" id="indBBPill">NORMAL</div>
+          </div>
+        </div>
+        <div class="ind-row" style="border:none">
+          <div class="ind-name">OVERALL BIAS</div>
+          <div class="text-end">
+            <div class="ind-val" id="indBias" style="font-size:1.3rem">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOLUME PROFILE -->
+      <div class="chart-panel mb-3">
+        <div class="panel-title">VOLUME PROFILE</div>
+        <div class="vol-gauge" id="volGauge">
+          <!-- bars injected by JS -->
+        </div>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);margin-top:6px;text-align:right;">
+          <span class="speed-dot"></span> TICK ACTIVITY
+          <span id="tickRate" style="color:var(--accent)">—</span> ticks/s
+        </div>
+      </div>
+
+      <!-- ORDER BOOK -->
+      <div class="chart-panel mb-3">
+        <div class="panel-title">LEVEL II ORDER BOOK</div>
+        <table class="orderbook-table">
+          <thead>
+            <tr>
+              <th>PRICE</th>
+              <th>SIZE</th>
+              <th>TOTAL</th>
+              <th>DEPTH</th>
+            </tr>
+          </thead>
+          <tbody id="askBook"></tbody>
+          <tbody>
+            <tr class="spread-row"><td colspan="4" id="spreadRow">— SPREAD —</td></tr>
+          </tbody>
+          <tbody id="bidBook"></tbody>
+        </table>
+      </div>
+
+      <!-- TRADE CONTROLS -->
+      <div class="chart-panel">
+        <div class="panel-title">QUICK EXECUTE</div>
+        <div class="mb-2">
+          <div class="input-lbl">CONTRACT SIZE</div>
+          <input type="number" class="form-control-dark" id="ctrlLots" value="1" min="1" max="100"/>
+        </div>
+        <div class="mb-2">
+          <div class="input-lbl">STOP LOSS (TICKS)</div>
+          <input type="number" class="form-control-dark" id="ctrlSL" value="10" min="1" max="200"/>
+        </div>
+        <div class="mb-3">
+          <div class="input-lbl">TAKE PROFIT (TICKS)</div>
+          <input type="number" class="form-control-dark" id="ctrlTP" value="20" min="1" max="400"/>
+        </div>
+        <button class="ctrl-btn btn-buy"  onclick="executeTrade('BUY')">▲ BUY LONG</button>
+        <button class="ctrl-btn btn-sell" onclick="executeTrade('SELL')">▼ SELL SHORT</button>
+        <button class="ctrl-btn btn-flat" onclick="flattenAll()">◼ FLATTEN ALL</button>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);text-align:center;margin-top:6px;">
+          PAPER TRADING MODE · SIMULATED
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<footer>WTI SCALP PRO v2.1 · PAPER TRADING SIMULATOR · NOT FINANCIAL ADVICE · © 2026</footer>
+</div><!-- /wrapper -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   MOCK API & STATE
+════════════════════════════════════════════════════════════════ */
+const MockAPI = {
+  BASE_PRICE: 78.42,
+  currentPrice: 78.42,
+  open: 78.10,
+  prevClose: 77.95,
+  high: 78.42,
+  low: 78.10,
+  volume: 14280,
+  priceHistory: [],   // kept for indicator calcs
+  candleHistory: [],  // OHLC candles
+  tick: 0.01,
+  // candle-building state (one candle = CANDLE_TICKS ticks)
+  CANDLE_TICKS: 5,
+  _tickInCandle: 0,
+  _candleOpen: 78.42,
+  _candleHigh: 78.42,
+  _candleLow:  78.42,
+
+  generateTick() {
+    const drift  = (Math.random() - 0.497) * 0.04;
+    const noise  = (Math.random() - 0.5) * 0.06;
+    const shock  = Math.random() < 0.02 ? (Math.random() - 0.5) * 0.25 : 0;
+    this.currentPrice = Math.max(70, Math.min(90, this.currentPrice + drift + noise + shock));
+    this.currentPrice = Math.round(this.currentPrice * 100) / 100;
+    this.high = Math.max(this.high, this.currentPrice);
+    this.low  = Math.min(this.low,  this.currentPrice);
+    this.volume += Math.floor(Math.random() * 45) + 5;
+    this.priceHistory.push(this.currentPrice);
+    if (this.priceHistory.length > 120) this.priceHistory.shift();
+
+    // Build OHLC candles
+    if (this._tickInCandle === 0) {
+      this._candleOpen = this.currentPrice;
+      this._candleHigh = this.currentPrice;
+      this._candleLow  = this.currentPrice;
+    } else {
+      this._candleHigh = Math.max(this._candleHigh, this.currentPrice);
+      this._candleLow  = Math.min(this._candleLow,  this.currentPrice);
+    }
+    this._tickInCandle++;
+    if (this._tickInCandle >= this.CANDLE_TICKS) {
+      this.candleHistory.push({
+        o: this._candleOpen,
+        h: this._candleHigh,
+        l: this._candleLow,
+        c: this.currentPrice,
+        vol: Math.floor(Math.random()*300)+80
+      });
+      if (this.candleHistory.length > 60) this.candleHistory.shift();
+      this._tickInCandle = 0;
+    }
+
+    return this.getSnapshot();
+  },
+
+  getSnapshot() {
+    const spread = +(Math.random() * 0.02 + 0.01).toFixed(2);
+    return {
+      price:     this.currentPrice,
+      bid:       +(this.currentPrice - spread/2).toFixed(2),
+      ask:       +(this.currentPrice + spread/2).toFixed(2),
+      spread:    spread,
+      open:      this.open,
+      prevClose: this.prevClose,
+      high:      this.high,
+      low:       this.low,
+      volume:    this.volume,
+      history:   [...this.priceHistory],
+      candles:   [...this.candleHistory],
+      orderBook: this.generateOrderBook(this.currentPrice, spread)
+    };
+  },
+
+  generateOrderBook(mid, spread) {
+    const asks = [], bids = [];
+    let askPrice = +(mid + spread/2).toFixed(2);
+    let bidPrice = +(mid - spread/2).toFixed(2);
+    for (let i = 0; i < 5; i++) {
+      const aSize = Math.floor(Math.random()*280)+20;
+      asks.push({ price: +(askPrice + i * 0.01).toFixed(2), size: aSize });
+      const bSize = Math.floor(Math.random()*280)+20;
+      bids.push({ price: +(bidPrice - i * 0.01).toFixed(2), size: bSize });
+    }
+    return { asks: asks.reverse(), bids };
+  },
+
+  getIndicators(price, history) {
+    const rsi   = 30 + (Math.sin(Date.now()/8000)*25) + Math.random()*10;
+    const macd  = (Math.sin(Date.now()/6000)*0.15 + (Math.random()-0.5)*0.05).toFixed(3);
+    const ema9  = (price + (Math.random()-0.5)*0.12).toFixed(2);
+    const ema21 = (price + (Math.random()-0.5)*0.22).toFixed(2);
+    const vwap  = (this.open + (price - this.open)*0.6 + (Math.random()-0.5)*0.1).toFixed(2);
+    const stochK = Math.max(5, Math.min(95, 50 + Math.sin(Date.now()/5000)*35 + Math.random()*8));
+    const stochD = Math.max(5, Math.min(95, stochK - 5 + Math.random()*6));
+    const bbW    = (0.8 + Math.random()*1.2).toFixed(2);
+    return { rsi, macd, ema9, ema21, vwap, stochK, stochD, bbW };
+  },
+
+  getSignal(price, indicators) {
+    const { rsi, macd, ema9, ema21, vwap } = indicators;
+    const score = (rsi < 35 ? 2 : rsi > 65 ? -2 : 0)
+                + (parseFloat(macd) > 0 ? 1 : -1)
+                + (parseFloat(ema9) > parseFloat(ema21) ? 1 : -1)
+                + (price > parseFloat(vwap) ? 1 : -1);
+    if (score >= 3)  return 'BUY';
+    if (score <= -3) return 'SELL';
+    return 'WAIT';
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════════ */
+let lastPrice = 0;
+let sessionPnL = 0;
+let openTrades = [];
+let tradeLog   = [];
+let volBars    = [];
+
+/* ════════════════════════════════════════════════════════════════
+   CANVAS CHART
+════════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('priceChart');
+const ctx    = canvas.getContext('2d');
+
+function drawChart(history, candles) {
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight || 260;
+  canvas.width  = W;
+  canvas.height = H;
+
+  // Split canvas: 75% price, 25% volume
+  const VOL_H = Math.floor(H * 0.22);
+  const PRICE_H = H - VOL_H - 6;
+  const pad = { l: 58, r: 70, t: 12, b: 6 };
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Use candles if we have enough, else fall back to tick history as doji candles
+  let cdls = candles && candles.length >= 3 ? candles : [];
+  if (cdls.length < 3 && history.length >= 2) {
+    // synthesize single-tick candles from history for early display
+    cdls = history.map(p => ({ o: p, h: p + 0.015, l: p - 0.015, c: p, vol: 100 }));
+  }
+  if (cdls.length < 2) return;
+
+  const allH = cdls.map(c => c.h), allL = cdls.map(c => c.l);
+  const priceMin = Math.min(...allL) - 0.04;
+  const priceMax = Math.max(...allH) + 0.04;
+  const priceRng = priceMax - priceMin || 0.01;
+  const maxVol   = Math.max(...cdls.map(c => c.vol));
+
+  const cW  = W - pad.l - pad.r;
+  const cH  = PRICE_H - pad.t - pad.b;
+
+  const px = (i)  => pad.l + (i + 0.5) * (cW / cdls.length);
+  const py = (v)  => pad.t + (1 - (v - priceMin) / priceRng) * cH;
+  const vx = (i)  => pad.l + i * (cW / cdls.length);
+
+  const candleW = Math.max(2, (cW / cdls.length) * 0.6);
+
+  // ── GRID (price area) ──
+  ctx.font = '10px "Share Tech Mono"';
+  for (let i = 0; i <= 5; i++) {
+    const yy = pad.t + (cH / 5) * i;
+    ctx.strokeStyle = 'rgba(30,45,61,.7)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.setLineDash([]);
+    const val = (priceMax - (priceRng / 5) * i).toFixed(2);
+    ctx.fillStyle = 'rgba(74,96,112,.9)';
+    ctx.textAlign = 'right';
+    ctx.fillText('$' + val, pad.l - 5, yy + 4);
+  }
+
+  // ── CANDLESTICKS ──
+  cdls.forEach((c, i) => {
+    const bull   = c.c >= c.o;
+    const color  = bull ? '#00e676' : '#ff3d57';
+    const shadow = bull ? 'rgba(0,230,118,.35)' : 'rgba(255,61,87,.35)';
+    const cx     = px(i);
+    const bodyTop    = py(Math.max(c.o, c.c));
+    const bodyBottom = py(Math.min(c.o, c.c));
+    const bodyH      = Math.max(1, bodyBottom - bodyTop);
+
+    // Wick
+    ctx.strokeStyle = color;
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, py(c.h));
+    ctx.lineTo(cx, bodyTop);
+    ctx.moveTo(cx, bodyBottom);
+    ctx.lineTo(cx, py(c.l));
+    ctx.stroke();
+
+    // Body
+    const isLast = i === cdls.length - 1;
+    if (isLast) {
+      ctx.shadowColor = shadow;
+      ctx.shadowBlur  = 8;
+    }
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyH);
+    ctx.shadowBlur = 0;
+
+    // Body border for doji (flat candles)
+    if (bodyH <= 1) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - candleW / 2, bodyTop, candleW, 1);
+    }
+  });
+
+  // ── LIVE PRICE LINE ──
+  const livePrice = cdls[cdls.length - 1].c;
+  const livePY    = py(livePrice);
+  ctx.strokeStyle = 'rgba(0,212,255,.6)';
+  ctx.lineWidth   = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, livePY); ctx.lineTo(W - pad.r + 2, livePY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Price tag on right
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillRect(W - pad.r + 4, livePY - 9, pad.r - 6, 18);
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 10px "Share Tech Mono"';
+  ctx.textAlign = 'left';
+  ctx.fillText('$' + livePrice.toFixed(2), W - pad.r + 8, livePY + 4);
+
+  // ── VOLUME BARS ──
+  const volTop = PRICE_H + 6;
+  ctx.fillStyle = 'rgba(30,45,61,.5)';
+  ctx.fillRect(pad.l, volTop, cW, VOL_H);
+
+  cdls.forEach((c, i) => {
+    const bull  = c.c >= c.o;
+    const color = bull ? 'rgba(0,230,118,.55)' : 'rgba(255,61,87,.55)';
+    const barH  = (c.vol / maxVol) * (VOL_H - 4);
+    const bx    = vx(i);
+    const bw    = Math.max(1, (cW / cdls.length) - 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(bx + pad.l % 1, volTop + (VOL_H - 4) - barH + 2, bw * 0.85, barH);
+  });
+
+  // Volume label
+  ctx.fillStyle = 'rgba(74,96,112,.8)';
+  ctx.font = '9px "Share Tech Mono"';
+  ctx.textAlign = 'right';
+  ctx.fillText('VOL', pad.l - 5, volTop + VOL_H / 2 + 4);
+
+  // ── TIME LABELS ──
+  ctx.fillStyle = 'rgba(74,96,112,.9)';
+  ctx.font = '9px "Share Tech Mono"';
+  ctx.textAlign = 'center';
+  const steps = Math.min(8, cdls.length - 1);
+  for (let i = 0; i <= steps; i++) {
+    const idx = Math.round((i / steps) * (cdls.length - 1));
+    ctx.fillText((cdls.length - 1 - idx) + 'm', px(idx), PRICE_H + 5);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ORDER BOOK RENDER
+════════════════════════════════════════════════════════════════ */
+function renderOrderBook(ob, spread) {
+  const maxSize = Math.max(...ob.asks.map(r=>r.size), ...ob.bids.map(r=>r.size));
+  let askHTML = '', bidHTML = '';
+
+  let askTotal = ob.asks.reduce((a,r)=>a+r.size,0);
+  let cum = 0;
+  [...ob.asks].reverse().forEach(row => {
+    cum += row.size;
+    const pct = (row.size/maxSize*100).toFixed(0);
+    askHTML += `<tr class="ask-row">
+      <td>${row.price.toFixed(2)}</td>
+      <td>${row.size}</td>
+      <td>${cum}</td>
+      <td class="bar-cell" style="width:60px">
+        <div class="depth-bar ask-bar" style="width:${pct}%"></div>
+        <span style="position:relative;z-index:1">${pct}%</span>
+      </td>
+    </tr>`;
+  });
+
+  cum = 0;
+  ob.bids.forEach(row => {
+    cum += row.size;
+    const pct = (row.size/maxSize*100).toFixed(0);
+    bidHTML += `<tr class="bid-row">
+      <td>${row.price.toFixed(2)}</td>
+      <td>${row.size}</td>
+      <td>${cum}</td>
+      <td class="bar-cell" style="width:60px">
+        <div class="depth-bar bid-bar" style="width:${pct}%"></div>
+        <span style="position:relative;z-index:1">${pct}%</span>
+      </td>
+    </tr>`;
+  });
+
+  document.getElementById('askBook').innerHTML = askHTML;
+  document.getElementById('bidBook').innerHTML = bidHTML;
+  document.getElementById('spreadRow').textContent = `— SPREAD $${spread.toFixed(2)} (${(spread/MockAPI.currentPrice*100).toFixed(3)}%) —`;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   VOLUME GAUGE
+════════════════════════════════════════════════════════════════ */
+function initVolGauge() {
+  const g = document.getElementById('volGauge');
+  g.innerHTML = '';
+  volBars = [];
+  for (let i = 0; i < 30; i++) {
+    const b = document.createElement('div');
+    b.className = 'vol-bar';
+    b.style.height = '10%';
+    g.appendChild(b);
+    volBars.push(b);
+  }
+}
+
+function updateVolGauge() {
+  const h = Math.floor(Math.random()*85)+10;
+  volBars.forEach((b,i) => {
+    if (i < volBars.length - 1) {
+      b.style.height = volBars[i+1].style.height;
+      b.className = volBars[i+1].className;
+    }
+  });
+  const last = volBars[volBars.length-1];
+  last.style.height = h+'%';
+  last.className = 'vol-bar' + (h > 70 ? ' hot' : '');
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INDICATORS RENDER
+════════════════════════════════════════════════════════════════ */
+function renderIndicators(ind, price) {
+  const rsi = ind.rsi;
+  document.getElementById('indRSI').textContent = rsi.toFixed(1);
+  const rsiBar  = document.getElementById('rsiBar');
+  rsiBar.style.width = rsi+'%';
+  rsiBar.style.background = rsi < 30 ? 'var(--green)' : rsi > 70 ? 'var(--red)' : 'var(--gold)';
+  setIndPill('indRSIPill', rsi < 30 ? 'OVERSOLD' : rsi > 70 ? 'OVERBOUGHT' : 'NEUTRAL',
+             rsi < 30 ? 'bull' : rsi > 70 ? 'bear' : 'neut');
+
+  const macd = parseFloat(ind.macd);
+  document.getElementById('indMACD').textContent = ind.macd;
+  setIndPill('indMACDPill', macd > 0 ? 'BULLISH' : 'BEARISH', macd > 0 ? 'bull' : 'bear');
+
+  document.getElementById('indEMA').textContent = `${ind.ema9}/${ind.ema21}`;
+  const emaBull = parseFloat(ind.ema9) > parseFloat(ind.ema21);
+  setIndPill('indEMAPill', emaBull ? 'CROSS UP' : 'CROSS DN', emaBull ? 'bull' : 'bear');
+
+  document.getElementById('indVWAP').textContent = '$'+ind.vwap;
+  const aboveVWAP = price > parseFloat(ind.vwap);
+  setIndPill('indVWAPPill', aboveVWAP ? 'ABOVE' : 'BELOW', aboveVWAP ? 'bull' : 'bear');
+
+  document.getElementById('indStoch').textContent = `${ind.stochK.toFixed(0)}/${ind.stochD.toFixed(0)}`;
+  const stochOB = ind.stochK > 80;
+  const stochOS = ind.stochK < 20;
+  setIndPill('indStochPill', stochOB ? 'OVERBOUGHT' : stochOS ? 'OVERSOLD' : 'NEUTRAL',
+             stochOS ? 'bull' : stochOB ? 'bear' : 'neut');
+
+  document.getElementById('indBB').textContent = ind.bbW;
+  setIndPill('indBBPill', parseFloat(ind.bbW) > 1.5 ? 'SQUEEZE' : 'NORMAL',
+             parseFloat(ind.bbW) > 1.5 ? 'bull' : 'neut');
+
+  // Overall bias
+  const score = (rsi < 35 ? 2 : rsi > 65 ? -2 : 0)
+              + (macd > 0 ? 1 : -1)
+              + (emaBull ? 1 : -1)
+              + (aboveVWAP ? 1 : -1);
+  const biasEl = document.getElementById('indBias');
+  if (score >= 3) { biasEl.textContent = '▲ BULLISH'; biasEl.style.color = 'var(--green)'; }
+  else if (score <= -3) { biasEl.textContent = '▼ BEARISH'; biasEl.style.color = 'var(--red)'; }
+  else { biasEl.textContent = '◆ NEUTRAL'; biasEl.style.color = 'var(--gold)'; }
+}
+
+function setIndPill(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'ind-pill pill-' + type;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SIGNAL RENDER
+════════════════════════════════════════════════════════════════ */
+const STRATEGIES = ['EMA CROSS','VWAP BOUNCE','RSI REVERSAL','MOMENTUM','BREAKOUT','ORDERFLOW'];
+
+function renderSignals(sig, price, ind) {
+  const tp   = sig === 'BUY'  ? +(price + 0.20).toFixed(2) : sig === 'SELL' ? +(price - 0.20).toFixed(2) : '—';
+  const sl   = sig === 'BUY'  ? +(price - 0.10).toFixed(2) : sig === 'SELL' ? +(price + 0.10).toFixed(2) : '—';
+  const dir1 = sig === 'WAIT' ? 'WAIT' : sig;
+  const cls  = sig === 'BUY' ? 'buy' : sig === 'SELL' ? 'sell' : 'wait';
+
+  document.getElementById('sigDir1').textContent = dir1;
+  document.getElementById('sigDir1').className = 'signal-badge ' + cls;
+  document.getElementById('sigBox1').className = 'signal-box ' + cls;
+  document.getElementById('sigEntry1').textContent = '$'+price.toFixed(2);
+  document.getElementById('sigTP1').textContent = sig !== 'WAIT' ? '$'+tp : '—';
+  document.getElementById('sigSL1').textContent = sig !== 'WAIT' ? '$'+sl : '—';
+  document.getElementById('sigRR1').textContent = sig !== 'WAIT' ? '2:1' : '—';
+
+  document.getElementById('sigDir2').textContent = dir1;
+  document.getElementById('sigDir2').className = 'signal-badge ' + cls;
+  document.getElementById('sigBox2').className = 'signal-box ' + cls;
+  document.getElementById('sigStrat2').textContent = STRATEGIES[Math.floor(Math.random()*STRATEGIES.length)];
+  document.getElementById('sigStr2').textContent = ['WEAK','MODERATE','STRONG'][Math.floor(Math.abs(ind.rsi-50)/20)];
+  document.getElementById('sigConf2').textContent = (55 + Math.abs(ind.rsi-50)*0.6).toFixed(0);
+
+  document.getElementById('sigVol3').textContent = ind.bbW > 1.5 ? 'HIGH' : 'NORMAL';
+  document.getElementById('sigATR3').textContent = '$'+(0.15+Math.random()*0.2).toFixed(2);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TRADE EXECUTION
+════════════════════════════════════════════════════════════════ */
+function executeTrade(dir) {
+  const price = MockAPI.currentPrice;
+  const lots  = parseInt(document.getElementById('ctrlLots').value)||1;
+  const sl    = parseInt(document.getElementById('ctrlSL').value)||10;
+  const tp    = parseInt(document.getElementById('ctrlTP').value)||20;
+  const trade = { dir, price, lots, sl, tp, time: new Date(), id: Date.now() };
+  openTrades.push(trade);
+
+  // Simulate close after random ticks (5–20 seconds)
+  const waitTicks = Math.floor(Math.random()*15)+5;
+  setTimeout(() => closeTrade(trade), waitTicks * 1000);
+
+  addLogEntry(dir, price, lots, null);
+}
+
+function closeTrade(trade) {
+  const closePrice = MockAPI.currentPrice;
+  const diff       = trade.dir === 'BUY' ? closePrice - trade.price : trade.price - closePrice;
+  const pnl        = +(diff * 1000 * trade.lots).toFixed(2);
+  sessionPnL      += pnl;
+  openTrades = openTrades.filter(t => t.id !== trade.id);
+  addLogEntry('CLOSE ('+trade.dir+')', closePrice, trade.lots, pnl);
+  updateSessionPnL();
+}
+
+function flattenAll() {
+  openTrades.forEach(t => closeTrade(t));
+  openTrades = [];
+}
+
+function addLogEntry(dir, price, lots, pnl) {
+  const log = document.getElementById('tradeLog');
+  if (log.querySelector('[data-placeholder]')) log.innerHTML = '';
+  const now  = new Date();
+  const sast = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+  const time = sast.toUTCString().slice(17,25);
+  const isBuy  = dir.includes('BUY');
+  const isSell = dir.includes('SELL');
+  const isClose = dir.startsWith('CLOSE');
+  const div = document.createElement('div');
+  div.className = 'trade-entry';
+  div.innerHTML = `
+    <span class="trade-time">${time}</span>
+    <span class="trade-dir ${isClose ? 'sell' : (isBuy?'buy':'sell')}">${dir}</span>
+    <span class="trade-price">$${price.toFixed(2)} × ${lots}</span>
+    ${pnl !== null ? `<span class="trade-pnl ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}$${pnl.toFixed(2)}</span>` : '<span class="trade-pnl" style="color:var(--muted)">OPEN</span>'}
+  `;
+  log.insertBefore(div, log.firstChild);
+  while(log.children.length > 40) log.removeChild(log.lastChild);
+}
+
+function updateSessionPnL() {
+  const el = document.getElementById('sessionPnl');
+  el.textContent = (sessionPnL >= 0 ? '+$' : '-$') + Math.abs(sessionPnL).toFixed(2);
+  el.className = 'pnl-display ' + (sessionPnL >= 0 ? 'pos' : 'neg');
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CLOCK
+════════════════════════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  // SAST = UTC+2
+  const sast = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+  const h = String(sast.getUTCHours()).padStart(2,'0');
+  const m = String(sast.getUTCMinutes()).padStart(2,'0');
+  const s = String(sast.getUTCSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s} SAST`;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MAIN UPDATE LOOP
+════════════════════════════════════════════════════════════════ */
+let tickCount = 0;
+function update() {
+  const snap = MockAPI.generateTick();
+  const ind  = MockAPI.getIndicators(snap.price, snap.history);
+  const sig  = MockAPI.getSignal(snap.price, ind);
+
+  // Price hero
+  const priceEl  = document.getElementById('priceMain');
+  const changeEl = document.getElementById('priceChange');
+  priceEl.textContent = '$'+snap.price.toFixed(2);
+  const chg  = snap.price - snap.prevClose;
+  const pct  = (chg/snap.prevClose*100).toFixed(2);
+  changeEl.textContent = `${chg>=0?'+':''}${chg.toFixed(2)} (${pct}%)`;
+  priceEl.className  = 'price-main '  + (snap.price > lastPrice ? 'up' : 'down');
+  changeEl.className = 'price-change ' + (chg >= 0 ? 'up' : 'down');
+
+  // Stats
+  document.getElementById('statBid').textContent   = '$'+snap.bid.toFixed(2);
+  document.getElementById('statAsk').textContent   = '$'+snap.ask.toFixed(2);
+  document.getElementById('statSpread').textContent = '$'+snap.spread.toFixed(2);
+  document.getElementById('statSpreadPips').textContent = Math.round(snap.spread/MockAPI.tick)+' PIPS';
+  document.getElementById('statVol').textContent   = snap.volume.toLocaleString();
+  document.getElementById('statHigh').textContent  = '$'+snap.high.toFixed(2);
+  document.getElementById('statLow').textContent   = '$'+snap.low.toFixed(2);
+  document.getElementById('statOpen').textContent  = '$'+snap.open.toFixed(2);
+  document.getElementById('statClose').textContent = '$'+snap.prevClose.toFixed(2);
+
+  lastPrice = snap.price;
+
+  // Chart
+  drawChart(snap.history, snap.candles);
+
+  // Order book
+  renderOrderBook(snap.orderBook, snap.spread);
+
+  // Indicators
+  renderIndicators(ind, snap.price);
+
+  // Signals
+  renderSignals(sig, snap.price, ind);
+
+  // Volume gauge
+  updateVolGauge();
+  tickCount++;
+  document.getElementById('tickRate').textContent = (2+Math.random()*3).toFixed(1);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+initVolGauge();
+// Seed history - enough ticks to fill ~12 candles (CANDLE_TICKS=5)
+for (let i = 0; i < 80; i++) MockAPI.generateTick();
+
+update();
+setInterval(update, 800);
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+</body>
+</html>
